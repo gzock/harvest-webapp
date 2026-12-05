@@ -4,18 +4,21 @@
 
 工事プロジェクト・撮影対象・写真・Excel帳票を扱うAngularアプリです。APIは隣接する`harvest-serverless-api`で管理します。
 
-最新の差分レビュー・修正・再検証結果は [2026-11-01の自己レビュー](docs/self-review-2026-11-01.md) を参照してください。
+最新の依存バージョンと検証結果は [2026-12-05の依存更新](docs/dependency-update-2026-12-05.md) を参照してください。
+
+前回の差分レビュー・修正・再検証結果は [2026-11-01の自己レビュー](docs/self-review-2026-11-01.md) を参照してください。
 
 更新後の構成・検証結果・残課題は [モダン化の実装状況](docs/modernization/implementation-status.md) を参照してください。[初回調査・設計](docs/modernization/README.md) は更新前のコードを基準とする履歴資料です。
 
 ## 開発環境
 
-- Node.js 24 LTS（`.nvmrc`参照）、npm 11
+- Node.js 26.14.0 LTS（`.nvmrc`参照）、npm 12.2.3
 - Angular 22 / Material 22 / TypeScript 6 / Amplify 6
 - 開発APIの既定URL: `http://127.0.0.1:3000`
 
 ```sh
 nvm use
+npm install --global npm@12.2.3
 npm ci
 npm start
 ```
@@ -80,9 +83,9 @@ hashのない画像などの可変assetは毎回コピーします。同サイ�
 
 Angular本体・CLI・build・Materialを互換性のある組合せで更新し、lockfileを同じPRに含めます。TypeScript/NodeはAngularの対応範囲に合わせます。更新後は上記の検証をすべて実行してください。`npm audit fix --force`による一括の破壊的更新は避け、機能ごとに互換性を確認します。
 
-2026-11-01時点では、[GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)への対応として、ESLint系が使うminimatch 10だけを11.0.3へ限定overrideしています。依存元の指定するmajor範囲を超えるため、ESLint全件・型検査・API型生成の互換性を確認しています。依存元が対応版を採用したらoverrideを外してください。
+2026-12-05の更新では、Angular 22.3系と最新の互換依存へ更新し、Viteとminimatchのoverrideを削除しました。更新後の`npm audit`は0件です。TypeScriptはAngularが対応する6.0.3、API型生成はopenapi-typescriptが対応する5.9.3を維持しています。
 
-`npm audit`には開発時のAPI型生成経路（openapi-typescript → Redocly → minimatch 5）にmoderateが3件残っています。high/criticalは0件です。minimatch 5を11へ直接置換すると呼出しAPIが変わり、Redocly 2への強制更新もgeneratorの内部importと互換性がありません。上流の対応を待ち、生成対象は管理下のAPI snapshotに限定します。ブラウザへ配布するアプリの依存経路には含まれません。
+npm 12では依存のinstall scriptが既定で無効です。ビルドに使うネイティブ依存だけを`package.json`の`allowScripts`でバージョン指定して許可しています。依存更新時は`npm install-scripts ls`で差分を確認し、必要なパッケージだけ許可を更新してください。
 
 ## API契約の更新
 
